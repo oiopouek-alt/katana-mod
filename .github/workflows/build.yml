@@ -17,8 +17,6 @@ jobs:
       - name: build
         shell: bash
         run: cd katana-mod && gradle build --no-daemon 2>&1 | tee ../build.log; exit ${PIPESTATUS[0]}
-      - name: release
+      - name: publish
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "b${{ github.run_number }}" build.log katana-mod/build/libs/*.jar --repo "${{ github.repository }}" --title "build ${{ github.run_number }}" || gh release create "b${{ github.run_number }}" build.log --repo "${{ github.repository }}" --title "build ${{ github.run_number }} (failed)"
+        run: mkdir out; cp build.log out/ || true; cp katana-mod/build/libs/*.jar out/ || true; cd out && git init -q && git checkout -q -b out && git add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "build ${{ github.run_number }}" && git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out
